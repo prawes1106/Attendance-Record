@@ -8,9 +8,15 @@ interface QuickDeployGuideModalProps {
 const AI_STUDIO_URL = 'https://aistudio.google.com/apps/350baab4-8979-4075-98bb-57bb8dc3a940?showPreview=true&showAssistant=true';
 const USER_EMAIL = 'prawes.b@ku.th';
 const NAS_UPDATE_COMMAND = 'git pull origin main && sudo docker compose up -d --build';
+const POWERSHELL_STEPS = [
+  'ssh prawes@10.17.26.254 -p 35',
+  'cd /volume1/docker/attendance',
+  'git pull origin main',
+  'sudo docker compose up -d --build',
+];
 
 export const QuickDeployGuideModal: React.FC<QuickDeployGuideModalProps> = ({ isOpen, onClose }) => {
-  const [copiedKey, setCopiedKey] = useState<'url' | 'email' | 'cmd' | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -23,7 +29,7 @@ export const QuickDeployGuideModal: React.FC<QuickDeployGuideModalProps> = ({ is
 
   if (!isOpen) return null;
 
-  const handleCopy = async (text: string, key: 'url' | 'email' | 'cmd') => {
+  const handleCopy = async (text: string, key: string) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(key);
@@ -39,7 +45,7 @@ export const QuickDeployGuideModal: React.FC<QuickDeployGuideModalProps> = ({ is
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+        className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
@@ -68,7 +74,7 @@ export const QuickDeployGuideModal: React.FC<QuickDeployGuideModalProps> = ({ is
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-5 text-sm text-slate-700">
+        <div className="p-6 space-y-4 text-sm text-slate-700 overflow-y-auto">
           {/* Section 1: Google AI Studio */}
           <div className="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
@@ -146,6 +152,48 @@ export const QuickDeployGuideModal: React.FC<QuickDeployGuideModalProps> = ({ is
               <pre className="p-3.5 text-xs sm:text-sm font-mono text-emerald-300 overflow-x-auto select-all">
                 <code>{NAS_UPDATE_COMMAND}</code>
               </pre>
+            </div>
+          </div>
+
+          {/* Section 3: วิธีอัปเวอร์ชั่นใหม่ (เข้า PowerShell) */}
+          <div className="bg-amber-50/60 border border-amber-200 rounded-xl p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="font-bold text-amber-950 flex items-center gap-2">
+                <i className="fa-solid fa-rotate text-amber-700"></i>
+                <span>วิธีอัปเวอร์ชั่นใหม่ (เข้า PowerShell)</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy(POWERSHELL_STEPS.join('\n'), 'ps_all')}
+                className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 transition cursor-pointer flex items-center gap-1.5"
+              >
+                <i className={`fa-solid ${copiedKey === 'ps_all' ? 'fa-check text-emerald-600' : 'fa-copy'}`}></i>
+                <span>{copiedKey === 'ps_all' ? 'คัดลอกทั้งหมดแล้ว' : 'คัดลอกทุกขั้นตอน'}</span>
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {POWERSHELL_STEPS.map((cmd, idx) => (
+                <div
+                  key={cmd}
+                  className="flex items-center justify-between gap-2 bg-slate-900 rounded-lg px-3.5 py-2 border border-slate-800"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-[11px] font-bold text-amber-400 shrink-0">{idx + 1}.</span>
+                    <code className="text-xs sm:text-sm font-mono text-emerald-300 truncate select-all">
+                      {cmd}
+                    </code>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(cmd, `ps_${idx}`)}
+                    className="text-xs font-semibold px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer flex items-center gap-1 shrink-0"
+                    title={`คัดลอก: ${cmd}`}
+                  >
+                    <i className={`fa-solid ${copiedKey === `ps_${idx}` ? 'fa-check text-emerald-400' : 'fa-copy'}`}></i>
+                  </button>
+                </div>
+              ))}
             </div>
           </div>
         </div>
