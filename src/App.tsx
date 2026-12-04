@@ -9,6 +9,7 @@ import { AttendancePage } from './components/AttendancePage';
 import { UsersPage } from './components/UsersPage';
 import { SettingsPage } from './components/SettingsPage';
 import { PrintReportsPage } from './components/PrintReportsPage';
+import { QuickDeployGuideModal } from './components/QuickDeployGuideModal';
 import { storageService } from './services/storage';
 import { UserPersonnel, AttendanceRecord, SystemSettings } from './types';
 
@@ -17,6 +18,7 @@ export default function App() {
   const [settings, setSettings] = useState<SystemSettings>(storageService.getSettings());
   const [users, setUsers] = useState<UserPersonnel[]>(storageService.getUsers());
   const [attendanceLogs, setAttendanceLogs] = useState<AttendanceRecord[]>(storageService.getAttendanceLogs());
+  const [showDeployGuide, setShowDeployGuide] = useState<boolean>(false);
 
   const refreshData = () => {
     setSettings(storageService.getSettings());
@@ -56,6 +58,17 @@ export default function App() {
     return () => {
       active = false;
     };
+  }, []);
+
+  useEffect(() => {
+    const handleShortcut = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.altKey && (e.code === 'KeyR' || e.key.toLowerCase() === 'r')) {
+        e.preventDefault();
+        setShowDeployGuide(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
 
   return (
@@ -119,6 +132,11 @@ export default function App() {
           </div>
         </div>
       </footer>
+      {/* Quick Deploy & AI Studio Shortcut Modal (Ctrl+Alt+R) */}
+      <QuickDeployGuideModal
+        isOpen={showDeployGuide}
+        onClose={() => setShowDeployGuide(false)}
+      />
     </div>
   );
 }
